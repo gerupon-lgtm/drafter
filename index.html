@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>支援記録ドラフター（仮称）画面モック</title>
+<style>
+:root{--bg:#faf9f7;--canvas:#e8e5dc;--card:#fff;--line:#e3e0d8;--txt:#2c2c2a;--sub:#6b6a65;--mut:#95948e;
+--acc-bg:#e6f1fb;--acc-tx:#0c447c;--acc-ln:#85b7eb;
+--wrn-bg:#faeeda;--wrn-tx:#854f0b;--wrn-ln:#efa027;
+--dng-bg:#fcebeb;--dng-tx:#791f1f;--rad:8px}
+*{box-sizing:border-box}
+body{margin:0;padding:24px 16px 64px;background:var(--bg);color:var(--txt);
+font-family:-apple-system,"Hiragino Kaku Gothic ProN","Yu Gothic",Meiryo,sans-serif;line-height:1.7}
+.wrap{max-width:820px;margin:0 auto}
+h1{font-size:22px;font-weight:500;margin:0 0 4px}
+h2{font-size:17px;font-weight:500;margin:44px 0 6px;padding-bottom:6px;border-bottom:2px solid var(--txt)}
+.lead{color:var(--sub);font-size:14px;margin:0 0 14px}
+
+.exp{border-left:3px solid var(--mut);padding:2px 0 2px 14px;margin:16px 0;font-size:14px}
+.exp .tag{display:inline-block;font-size:11px;color:var(--mut);letter-spacing:.08em;margin-bottom:2px}
+.exp table{width:100%;border-collapse:collapse;font-size:13px;margin:6px 0 0}
+.exp th,.exp td{text-align:left;padding:7px 10px 7px 0;border-bottom:1px solid var(--line);vertical-align:top}
+.exp th{color:var(--sub);font-weight:500;white-space:nowrap;padding-right:16px}
+.exp ul{margin:6px 0 0;padding-left:20px}
+.exp li{margin-bottom:4px}
+
+.shot{background:var(--canvas);border-radius:12px;padding:12px;margin:14px 0 4px}
+.shot .cap{font-size:11px;color:#7a776d;letter-spacing:.08em;margin:0 0 8px 4px}
+.app{background:var(--card);border:1px solid #d2cfc5;border-radius:8px;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,.06)}
+.chrome{display:flex;align-items:center;gap:6px;padding:7px 12px;background:#f2f0ea;border-bottom:1px solid var(--line)}
+.dot{width:9px;height:9px;border-radius:50%;background:#cfccc2}
+.url{flex:1;text-align:center;font-size:11px;color:var(--mut)}
+.bar{display:flex;align-items:center;justify-content:space-between;padding:10px 14px;border-bottom:1px solid var(--line);font-size:13px;flex-wrap:wrap;gap:8px}
+.crumb{background:var(--acc-bg);color:var(--acc-tx);padding:3px 10px;border-radius:var(--rad);font-size:12px}
+.datebar{display:none;align-items:center;gap:8px;padding:8px 14px;background:var(--wrn-bg);color:var(--wrn-tx);
+font-size:13px;border-bottom:1px solid var(--wrn-ln)}
+.datebar.show{display:flex}
+.body{padding:14px}
+.hail{display:flex;align-items:center;gap:10px;padding:10px 12px;background:var(--acc-bg);border-radius:var(--rad);margin-bottom:12px;color:var(--acc-tx);flex-wrap:wrap}
+.prev{font-size:12px;color:var(--mut);margin-bottom:14px}
+label{font-size:12px;color:var(--sub);display:block;margin-bottom:5px}
+.row{display:flex;gap:20px;flex-wrap:wrap;margin-bottom:16px}
+input,select{font:inherit;font-size:14px;padding:7px 10px;border:1px solid var(--line);border-radius:var(--rad);background:#fff;color:var(--txt)}
+input:focus{outline:none;border-color:var(--acc-ln);box-shadow:0 0 0 3px rgba(133,183,235,.25)}
+input.bad{border-color:#a32d2d;background:#fdf5f5}
+.mono{font-family:ui-monospace,Menlo,Consolas,monospace;text-align:center;width:66px}
+button{font:inherit;font-size:13px;padding:7px 12px;border:1px solid #c9c6bd;border-radius:var(--rad);background:#fff;color:var(--txt);cursor:pointer}
+button:hover{background:var(--bg)}
+button.on{background:var(--acc-bg);border-color:var(--acc-ln);color:var(--acc-tx)}
+.grp{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:16px}
+.grp button{flex:1;min-width:82px}
+.tags button{flex:0 0 auto}
+.chips{display:flex;gap:6px;margin-bottom:8px}
+.chips button{flex:1;font-size:13px;padding:8px 4px}
+.req{color:#a32d2d}
+.warn{display:flex;align-items:center;gap:8px;padding:9px 12px;background:var(--wrn-bg);color:var(--wrn-tx);border-radius:var(--rad);font-size:13px;margin-bottom:8px}
+.err{display:none;align-items:center;gap:8px;padding:9px 12px;background:var(--dng-bg);color:var(--dng-tx);border-radius:var(--rad);font-size:13px;margin-bottom:8px}
+.err.show{display:flex}
+.out{background:#f6f4ef;border:1px dashed #cfccc2;border-radius:var(--rad);padding:12px 14px;
+font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;line-height:1.9;white-space:pre-wrap;margin:0}
+.phone{width:300px;margin:0 auto;background:#fff;border:1px solid #d2cfc5;border-radius:14px;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,.06)}
+.metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:14px}
+.metric{background:var(--bg);border-radius:var(--rad);padding:11px}
+.metric span{font-size:12px;color:var(--sub)}
+.metric b{display:block;font-size:21px;font-weight:500}
+.item{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line);font-size:14px;flex-wrap:wrap}
+.pill{font-size:11px;padding:2px 9px;border-radius:var(--rad);white-space:nowrap}
+.p-d{background:var(--dng-bg);color:var(--dng-tx)}
+.p-w{background:var(--wrn-bg);color:var(--wrn-tx)}
+.p-a{background:var(--acc-bg);color:var(--acc-tx)}
+.sm{font-size:12px;color:var(--sub)}
+.ask{border:1px solid var(--line);border-radius:var(--rad);padding:14px 16px;margin-top:40px;font-size:14px;background:#fff}
+.ask b{display:block;margin-bottom:6px}
+footer{margin-top:24px;font-size:12px;color:var(--mut)}
+@media(max-width:600px){.metrics{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<h1>支援記録ドラフター（仮称）画面モック</h1>
+<p class="lead">2026-08-07 版4 ／ 検討用のイメージです。実際の画面ではありません。</p>
+
+<div class="exp">
+<span class="tag">説明</span>
+<b>この仕組みで何が変わるか</b><br>
+在宅利用者から「終わります」の電話を受けたとき、画面に出た質問を読み上げて、返ってきた答えを押すだけ。
+利用者は新しい操作を覚える必要がありません。押した内容から、記録の文章が自動で組み立てられます。
+</div>
+
+<div class="exp">
+<span class="tag">この資料の見方</span>
+<ul>
+<li><b>灰色の枠の中</b>＝アプリの画面イメージです（触って動かせます）</li>
+<li><b>縦線の付いた文章</b>＝画面ではなく、こちらからの説明です</li>
+</ul>
+</div>
+
+
+<h2>1. 記録を入力する画面（PC）</h2>
+<p class="lead">事務所で電話を受けながら使う画面です。体調や特記事項を押すと、次の章の文章が変わります。日付を昨日以前にすると、画面の上に帯が出ます。</p>
+
+<div class="shot">
+<p class="cap">画面イメージ — PC</p>
+<div class="app">
+<div class="chrome"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="url">shien-kiroku.example.jp</span></div>
+
+<div class="bar">
+<div>支援記録ドラフター &nbsp;/&nbsp; <span class="crumb">担当：徐武 ▾</span></div>
+<div class="sm">v0.3.1</div>
+</div>
+
+<div class="datebar" id="pcBar">
+<b>⚠ <span id="pcBarT"></span></b>
+<span class="sm" style="color:inherit">今日の記録ではありません</span>
+<button class="pcToday" style="margin-left:auto;padding:4px 10px;font-size:12px">今日に戻す</button>
+</div>
+
+<div class="body">
+
+<div class="row" style="margin-bottom:12px">
+<div>
+<label>対象日（支援を行った日）</label>
+<input type="text" class="mono selall" id="pcYmd" style="width:106px" maxlength="8" inputmode="numeric">
+<button class="pcToday">今日</button>
+<div class="sm" id="pcView" style="margin-top:4px">—</div>
+</div>
+<div>
+<label>入力日時</label>
+<div style="font-size:14px;padding-top:7px" id="nowView">—</div>
+<div class="sm" style="margin-top:4px">自動で記録されます</div>
+</div>
+</div>
+
+<div class="err" id="pcFuture">⚠ 未来の日付は入力できません（まだ行っていない支援のため）</div>
+
+<div class="hail">
+<b>U-014</b><span class="sm" style="color:#185fa5">在宅・チラシ折り・火曜訪問</span>
+<span style="margin-left:auto;background:#fff;padding:3px 9px;border-radius:8px;font-size:12px;color:var(--sub)">終了連絡</span>
+</div>
+
+<p class="prev">前回（8/5）：体調ふつう・チラシ折り 320枚・特記なし</p>
+
+<div class="row">
+<div>
+<label>開始 / 終了</label>
+<input type="text" class="mono selall" value="0900" inputmode="numeric"> → <input type="text" class="mono selall" value="1530" inputmode="numeric">
+<button>今</button>
+<div class="sm" style="margin-top:4px">09:00 〜 15:30 ／ 4桁で入力できます</div>
+</div>
+<div>
+<label>作業（任意） / 出来高</label>
+<select><option>チラシ折り</option><option>封筒</option><option>作業なし</option></select>
+<input type="text" class="selall" value="340" style="width:70px;text-align:center" inputmode="numeric">
+</div>
+</div>
+
+<label>今日の調子はいかがでしたか？ <span class="sm">← 電話口で読み上げる質問</span></label>
+<div class="grp" id="taicho">
+<button data-v="1">とても悪い</button><button data-v="2">悪い</button>
+<button data-v="3">ふつう</button><button data-v="4">良い</button><button data-v="5">とても良い</button>
+</div>
+
+<label>何か困ったことはありましたか？</label>
+<div class="grp tags" id="tokki">
+<button data-t="中断あり">中断あり</button><button data-t="眠気">眠気</button>
+<button data-t="腰痛">腰痛</button><button data-t="家族在宅">家族在宅</button>
+<button data-t="集中良好">集中良好</button>
+</div>
+
+<label>固有メモ <span class="req">必須</span> <span class="sm">本人の発言・その日だけの出来事</span></label>
+<input id="memo" type="text" style="width:100%;margin-bottom:12px" value="「昼から少し目が疲れて休みました」と本人より">
+
+<div class="warn">⚠ 作業項目が未入力です（このまま提出もできます）</div>
+<div class="warn" id="pcOld" style="display:none">⚠ 14日より前の日付です。この日付で間違いありませんか？</div>
+
+</div></div></div>
+
+<div class="exp">
+<span class="tag">説明</span>
+日付・時刻・出来高の欄は、<b>クリックすると中身が全部選ばれます</b>。消してから打ち直す手間がないので、電話中でもそのまま上書きできます。
+</div>
+
+
+<h2>2. 組み立てられる記録の文章</h2>
+<p class="lead">前の章のボタンを押すと、この文章が変わります。既存の帳票と同じ 3 ブロックの形式です。</p>
+
+<div class="shot">
+<p class="cap">画面イメージ — 生成された文章（コピーして基幹システムに貼ります）</p>
+<div class="app"><div class="body">
+<pre class="out" id="out"></pre>
+<div style="margin-top:10px;display:flex;gap:8px"><button>コピー</button><button>編集する</button></div>
+</div></div>
+</div>
+
+<div class="exp">
+<span class="tag">説明</span>
+<b>機械が組み立てるのは言い回しだけです。</b>
+時刻・作業・体調・出来高は、入力された事実しか使いません。観察していないことを機械が作ることはありません。<br>
+「昼から少し目が疲れて休みました」のような<b>その日だけの出来事は機械には作れない</b>ので、固有メモは必ず入力していただく形にしています。
+</div>
+
+
+<h2>3. 日付の扱い</h2>
+<p class="lead">後日入力は起きる前提で作ります。ただし「いつの支援を、いつ書いたか」は分けて残します。</p>
+
+<div class="exp">
+<span class="tag">説明 — 4つの日付を分けて持ちます</span>
+<table>
+<tr><th>対象日</th><td>支援を行った日。<b>帳票に載る日付</b>です。職員が指定します（初期値は今日）</td></tr>
+<tr><th>入力日時</th><td>記録を書いた日時。自動で記録されます。帳票には出ません</td></tr>
+<tr><th>最終更新日時</th><td>最後に直した日時。自動で記録されます</td></tr>
+<tr><th>承認日時</th><td>管理職員が承認した日時。自動で記録されます</td></tr>
+</table>
+</div>
+
+<div class="exp">
+<span class="tag">説明 — 入力できる日付のルール</span>
+<div class="item" style="border-top:none;padding-top:4px"><span class="pill p-d">不可</span><span><b>未来の日付</b>　まだ行っていない支援は記録できません。月をまたぐ打ち間違いもここで止まります</span></div>
+<div class="item"><span class="pill p-w">確認</span><span><b>14日より前の日付</b>　入力はできますが、確認のメッセージが出ます（日数は変更できます）</span></div>
+<div class="item"><span class="pill p-a">表示</span><span><b>今日以外の日付で入力中</b>　画面の上に帯が出続けます。日付を戻し忘れて何日分も間違える事故を防ぎます</span></div>
+</div>
+
+<div class="exp">
+<span class="tag">説明</span>
+<b>後日入力そのものは、悪いことではありません。</b><br>
+訪問から帰って入力できないことが今回の出発点なので、後日入力を禁止すると仕事が回りません。
+そのかわり、対象日と入力日の差を残します。この差から「どれくらい当日中に書けているか」が分かり、
+うまく回っているかの目安になります。日が経ってから書かれた記録は、管理職員が優先して見る対象にもなります。
+</div>
+
+
+<h2>4. 訪問先で使う画面（スマホ）</h2>
+<p class="lead">帰りの車内や訪問先で使う画面です。過去日の入力もできます。「今日 / 昨日 / 一昨日」を押すか、それ以前は日付を直接入力します。</p>
+
+<div class="shot">
+<p class="cap">画面イメージ — スマートフォン</p>
+<div class="phone">
+<div class="bar" style="padding:8px 12px"><span class="crumb">担当：徐武 ▾</span></div>
+
+<div class="datebar" id="spBar" style="padding:7px 12px;font-size:12px">
+<b>⚠ <span id="spBarT"></span></b>
+<button class="spToday" style="margin-left:auto;padding:3px 8px;font-size:11px">今日</button>
+</div>
+
+<div class="body">
+<label>対象日</label>
+<div class="chips">
+<button class="spQuick" data-d="0">今日</button>
+<button class="spQuick" data-d="1">昨日</button>
+<button class="spQuick" data-d="2">一昨日</button>
+</div>
+<div style="display:flex;gap:6px;align-items:center;margin-bottom:4px">
+<input type="text" class="mono selall" id="spYmd" style="width:100px" maxlength="8" inputmode="numeric">
+<span class="sm" id="spView">—</span>
+</div>
+<div class="err" id="spFuture" style="margin-top:6px;font-size:12px;padding:7px 10px">⚠ 未来の日付は入力できません</div>
+<div class="warn" id="spOld" style="display:none;margin-top:6px;font-size:12px;padding:7px 10px">⚠ 14日より前の日付です</div>
+
+<div style="margin-top:14px;padding-top:14px;border-top:1px solid var(--line)">
+<div><b>U-014</b></div>
+<div class="sm" style="margin-bottom:14px">在宅・チラシ折り・火曜訪問</div>
+<label>面談時刻</label>
+<div style="margin-bottom:14px">
+<input type="text" class="mono selall" style="width:60px" value="1400" inputmode="numeric"> → <input type="text" class="mono selall" style="width:60px" value="1430" inputmode="numeric">
+</div>
+<label>面談内容</label>
+<div style="border:1px solid var(--line);border-radius:var(--rad);padding:9px;font-size:13px;color:var(--mut);min-height:64px;margin-bottom:14px">作業量について相談。ご家族の同席あり…</div>
+<button style="width:100%">下書き保存</button>
+</div>
+</div>
+</div>
+</div>
+
+<div class="exp">
+<span class="tag">説明 — PCとスマホで日付の入れ方を変えています</span>
+PCはテンキーがあるので8桁を打つのが速いですが、<b>スマホで8桁を打つのは面倒</b>です。
+訪問記録は「今日・昨日・一昨日」のどれかがほとんどのはずなので、スマホでは<b>ボタンで選ぶのを主</b>にして、
+それ以前の日付だけ直接入力する形にしています。ここは実際の運用次第なので、ご意見をください。
+</div>
+
+
+<h2>5. 管理職員が見る画面</h2>
+<p class="lead">全件を読むのではなく、人が見るべき順に並びます。</p>
+
+<div class="shot">
+<p class="cap">画面イメージ — 管理職員のダッシュボード（PC）</p>
+<div class="app">
+<div class="chrome"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="url">shien-kiroku.example.jp/admin</span></div>
+<div class="body">
+<div class="metrics">
+<div class="metric"><span>未入力</span><b>2</b></div>
+<div class="metric"><span>要確認</span><b>4</b></div>
+<div class="metric"><span>未承認</span><b>7</b></div>
+<div class="metric"><span>当日入力率</span><b>78%</b></div>
+</div>
+<div class="item"><span class="pill p-d">要確認</span><span style="flex:1">U-007 <span class="sm">固有メモが8文字</span></span><button>開く</button></div>
+<div class="item"><span class="pill p-d">要確認</span><span style="flex:1">U-014 <span class="sm">前日と文章の類似度 92%</span></span><button>開く</button></div>
+<div class="item"><span class="pill p-d">要確認</span><span style="flex:1">U-011 <span class="sm">対象日 8/2 ／ 入力 8/7（5日後の入力）</span></span><button>開く</button></div>
+<div class="item"><span class="pill p-w">確認推奨</span><span style="flex:1">U-003 <span class="sm">体調不良・中断ありの記載</span></span><button>開く</button></div>
+<div class="item" style="justify-content:space-between"><span class="sm">残り 4 件（チェック通過）</span><button>一括承認</button></div>
+</div></div>
+</div>
+
+<div class="exp">
+<span class="tag">説明</span>
+チェックを通ったものは<b>まとめて承認できます</b>が、承認した記録は全件に承認者が残ります。
+毎日すべてを読むのは現実的でないので、機械が「人が見るべき順」に並べ替えます。
+</div>
+
+
+<h2>6. 氏名の扱い</h2>
+
+<div class="exp">
+<span class="tag">説明</span>
+画面に出ているのは <b>U-014</b> のような事業所内のコードだけです。<b>氏名と受給者証番号はサーバーに保存しません。</b><br><br>
+基幹システムに貼るときだけ、管理職員のPCにある対応表を読み込んで、<b>そのPCの中で</b>氏名に置き換えます。
+対応表はインターネットに送信されません。万一データが漏れても、誰の記録か分からない状態を保ちます。
+</div>
+
+
+<div class="ask">
+<b>ご意見をいただきたいこと</b>
+<ul style="margin:0;padding-left:20px">
+<li>「今日の調子はいかがでしたか？」を毎回電話で読み上げるのは不自然でないか</li>
+<li>組み立てられた文章が、記録として通用する言い回しになっているか</li>
+<li>後日入力は、実際どれくらい前の日付まで遡ることがあるか（14日で足りるか）</li>
+<li>スマホの日付は「今日・昨日・一昨日」で足りるか。もっと前の日を選ぶことが多いか</li>
+<li>項目の過不足（要らない項目、足りない項目）</li>
+</ul>
+</div>
+
+<footer>検討用モックです。項目名・文言・並び順はすべて変更できます。</footer>
+
+</div>
+<script>
+(function(){
+var W=["日","月","火","水","木","金","土"];
+function pad(n){return n<10?'0'+n:''+n}
+function key(d){return d.getFullYear()+pad(d.getMonth()+1)+pad(d.getDate())}
+function parse(s){
+  if(!/^\d{8}$/.test(s))return null;
+  var y=+s.slice(0,4),m=+s.slice(4,6),dd=+s.slice(6,8),d=new Date(y,m-1,dd);
+  return (d.getFullYear()===y&&d.getMonth()===m-1&&d.getDate()===dd)?d:null;
+}
+var today=new Date(); today.setHours(0,0,0,0);
+
+function bindSelectAll(el){
+  var armed=false;
+  el.addEventListener('focus',function(){armed=true;setTimeout(function(){el.select()},0)});
+  el.addEventListener('mouseup',function(e){if(armed){e.preventDefault();armed=false}});
+  el.addEventListener('click',function(){if(document.activeElement===el&&el.selectionStart===el.selectionEnd)el.select()});
+  el.addEventListener('blur',function(){armed=false});
+}
+[].forEach.call(document.querySelectorAll('.selall'),bindSelectAll);
+
+function makeDate(o){
+  var inp=document.getElementById(o.input);
+  function render(){
+    var d=parse(inp.value);
+    var bar=document.getElementById(o.bar), fut=document.getElementById(o.future),
+        old=o.old?document.getElementById(o.old):null, view=document.getElementById(o.view);
+    if(!d){ inp.classList.add('bad'); view.textContent='日付として読めません';
+      bar.classList.remove('show'); fut.classList.remove('show'); if(old)old.style.display='none';
+      if(o.quick)paintQuick(null); return; }
+    inp.classList.remove('bad');
+    view.textContent=d.getFullYear()+'/'+pad(d.getMonth()+1)+'/'+pad(d.getDate())+'（'+W[d.getDay()]+'）';
+    var diff=Math.round((today-d)/86400000);
+    fut.classList.toggle('show',diff<0);
+    if(old)old.style.display=diff>14?'flex':'none';
+    if(diff>0){ bar.classList.add('show');
+      document.getElementById(o.barText).textContent=(d.getMonth()+1)+'/'+d.getDate()+'（'+W[d.getDay()]+'）の記録を入力中です'; }
+    else bar.classList.remove('show');
+    if(o.quick)paintQuick(diff);
+  }
+  function paintQuick(diff){
+    [].forEach.call(document.querySelectorAll(o.quick),function(b){
+      b.classList.toggle('on',diff!==null&&+b.dataset.d===diff);
+    });
+  }
+  function setBack(n){
+    var d=new Date(today); d.setDate(d.getDate()-n); inp.value=key(d); render();
+  }
+  inp.value=key(today);
+  inp.addEventListener('input',render);
+  [].forEach.call(document.querySelectorAll(o.todayBtn),function(b){b.onclick=function(){setBack(0)}});
+  if(o.quick)[].forEach.call(document.querySelectorAll(o.quick),function(b){b.onclick=function(){setBack(+b.dataset.d)}});
+  render();
+}
+
+makeDate({input:'pcYmd',view:'pcView',bar:'pcBar',barText:'pcBarT',future:'pcFuture',old:'pcOld',todayBtn:'.pcToday'});
+makeDate({input:'spYmd',view:'spView',bar:'spBar',barText:'spBarT',future:'spFuture',old:'spOld',todayBtn:'.spToday',quick:'.spQuick'});
+
+var n=new Date();
+document.getElementById('nowView').textContent=n.getFullYear()+'/'+pad(n.getMonth()+1)+'/'+pad(n.getDate())+' '+pad(n.getHours())+':'+pad(n.getMinutes());
+
+var st={t:4,tags:{}};
+var A={1:"体調がかなり優れないとのこと。",2:"体調が優れない様子。",3:"体調は普段どおりとのこと。",4:"体調はおおむね良好とのこと。",5:"体調は良く、声にも張りがあった。"};
+var B={1:"無理のない範囲での作業を促す必要がある。",2:"体調の変化に注意しながら、明日以降の様子を見る。",3:"大きな変化はなく経過している。",4:"安定して作業に取り組めている。",5:"意欲的に取り組めている。"};
+var T={"中断あり":"途中で作業を中断された。","眠気":"眠気があるとのこと。","腰痛":"腰の痛みを訴えられている。","家族在宅":"ご家族が在宅されていた。","集中良好":"集中して取り組めたとのこと。"};
+var tb=[].slice.call(document.querySelectorAll('#taicho button'));
+var kb=[].slice.call(document.querySelectorAll('#tokki button'));
+function paint(){
+ tb.forEach(function(b){b.classList.toggle('on',+b.dataset.v===st.t)});
+ kb.forEach(function(b){b.classList.toggle('on',!!st.tags[b.dataset.t])});
+ var ex=kb.filter(function(b){return st.tags[b.dataset.t]}).map(function(b){return T[b.dataset.t]}).join('');
+ var m=document.getElementById('memo').value.trim();
+ document.getElementById('out').textContent=
+ "[作業]: チラシ折り 340枚\n[利用者状態]: "+A[st.t]+ex+(m?"\n"+m:"")+"\n[職員考察]: "+B[st.t];
+}
+tb.forEach(function(b){b.onclick=function(){st.t=+b.dataset.v;paint()}});
+kb.forEach(function(b){b.onclick=function(){st.tags[b.dataset.t]=!st.tags[b.dataset.t];paint()}});
+document.getElementById('memo').oninput=paint;
+paint();
+})();
+</script>
+</body>
+</html>
