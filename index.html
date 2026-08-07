@@ -80,7 +80,7 @@ footer{margin-top:24px;font-size:12px;color:var(--mut)}
 <div class="wrap">
 
 <h1>支援記録ドラフター（仮称）画面モック</h1>
-<p class="lead">2026-08-07 版4 ／ 検討用のイメージです。実際の画面ではありません。</p>
+<p class="lead">2026-08-07 版7 ／ 検討用のイメージです。実際の画面ではありません。</p>
 
 <div class="exp">
 <span class="tag">説明</span>
@@ -150,7 +150,7 @@ footer{margin-top:24px;font-size:12px;color:var(--mut)}
 <div class="sm" style="margin-top:4px">09:00 〜 15:30 ／ 4桁で入力できます</div>
 </div>
 <div>
-<label>作業（任意） / 出来高</label>
+<label>作業 / 出来高</label>
 <select><option>チラシ折り</option><option>封筒</option><option>作業なし</option></select>
 <input type="text" class="selall" value="340" style="width:70px;text-align:center" inputmode="numeric">
 </div>
@@ -172,7 +172,7 @@ footer{margin-top:24px;font-size:12px;color:var(--mut)}
 <label>固有メモ <span class="req">必須</span> <span class="sm">本人の発言・その日だけの出来事</span></label>
 <input id="memo" type="text" style="width:100%;margin-bottom:12px" value="「昼から少し目が疲れて休みました」と本人より">
 
-<div class="warn">⚠ 作業項目が未入力です（このまま提出もできます）</div>
+<div class="warn">⚠ 作業項目が未入力です</div>
 <div class="warn" id="pcOld" style="display:none">⚠ 14日より前の日付です。この日付で間違いありませんか？</div>
 
 </div></div></div>
@@ -180,6 +180,13 @@ footer{margin-top:24px;font-size:12px;color:var(--mut)}
 <div class="exp">
 <span class="tag">説明</span>
 日付・時刻・出来高の欄は、<b>クリックすると中身が全部選ばれます</b>。消してから打ち直す手間がないので、電話中でもそのまま上書きできます。
+</div>
+
+<div class="exp">
+<span class="tag">まだ決めていないこと</span>
+<b>作業と出来高を、必ず入れる項目にするかどうかが未定です。</b><br>
+体調不良などで作業に入れなかった日を、いま実際にどう記録されているかを教えていただけると決められます。
+また、<b>出来高が工賃の計算に使われているか</b>も教えてください。使われているなら、入力必須にして、直した履歴も残す形にします。
 </div>
 
 
@@ -310,13 +317,86 @@ PCはテンキーがあるので8桁を打つのが速いですが、<b>スマ�
 </div>
 
 
-<h2>6. 氏名の扱い</h2>
+<h2>6. 貼り付け支援の画面（管理職員）</h2>
+<p class="lead">基幹システムへコピー＆ペーストする作業の画面です。<b>実際にページ送りとコピーができます。</b>コピーしたブロックには「済」が付き、3つ揃うと「貼付済み」にできます。ページを送って戻ってきても状態は残ります。</p>
+
+<div class="shot">
+<p class="cap">画面イメージ — 貼り付け支援（PC）</p>
+<div class="app">
+<div class="chrome"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="url">shien-kiroku.example.jp/paste</span></div>
+
+<div class="bar">
+<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+<select id="pvMode" style="font-size:13px;padding:5px 8px">
+<option value="user">利用者軸（日付を送る）</option>
+<option value="date">日付軸（利用者を送る）</option>
+</select>
+<span style="display:inline-flex;align-items:center;gap:6px">
+<b id="pvUser">—</b>
+<button id="pvCopyUser" style="font-size:11px;padding:3px 9px" title="福祉システムでの検索用">コピー</button>
+</span>
+<span class="sm" id="pvDate">—</span>
+</div>
+<div style="display:flex;align-items:center;gap:8px">
+<button id="pvPrev">◀ 前へ</button>
+<span class="sm" id="pvPos">— / —</span>
+<button id="pvNext">次へ ▶</button>
+</div>
+</div>
+
+<div class="body">
+<div id="pvBlocks"></div>
+
+<div style="display:flex;align-items:center;gap:12px;margin-top:14px;padding-top:14px;border-top:1px solid var(--line);flex-wrap:wrap">
+<button id="pvDone">この記録を「貼付済み」にする</button>
+<span class="sm" id="pvDoneNote"></span>
+<span class="sm" style="margin-left:auto" id="pvRemain">—</span>
+</div>
+</div>
+</div>
+</div>
+
+<div class="exp">
+<span class="tag">説明 — 利用者コードのコピーについて</span>
+福祉システムで利用者を検索するために、画面上部の利用者コードもコピーできます。
+こちらは<b>「済」の印は付きません</b>（検索は何度でもやり直すため）。<br><br>
+このコードは<b>福祉システムの中で使われている利用者コードをそのまま使う</b>方針です。そのため、
+変換なしでコピーしてそのまま検索できます。<br>
+<b>確認をお願いしたいこと</b>：福祉システムに利用者コードがあるか、また<b>それが受給者証番号そのものではないか</b>。
+受給者証番号だった場合は、このアプリに持たせられないため別のやり方に変えます。
+</div>
+
+<div class="exp">
+<span class="tag">説明 — なぜ専用の画面にするか</span>
+利用者9名 × 3ブロックで、<b>1日およそ27回のコピー＆ペースト</b>になります。同じ作業の繰り返しなので、
+「どこまで貼ったか分からない」「同じものを二度貼った」が必ず起きます。<br>
+そこで、一覧を眺める画面ではなく<b>1件ずつ順に出して、押した記録を残す</b>画面にしています。左右キーでも送れます。
+</div>
+
+<div class="exp">
+<span class="tag">説明 — 送り方を2種類用意している理由</span>
+基幹システムの入力画面が<b>利用者ごとなのか、日ごとなのか</b>で、貼る順番が変わります。まだ確認できていないので、両方用意しています。
+どちらか一方で足りると分かれば、片方は削れます。<b>入力画面の様子を教えていただけると絞り込めます。</b>
+</div>
+
+<div class="exp">
+<span class="tag">説明 — 「貼付済み」の意味</span>
+このアプリが分かるのは<b>「コピーボタンが押された」ことだけ</b>で、基幹システムに実際に貼られたかまでは分かりません。
+そのため画面でも「貼付済み（このアプリ上の記録）」と分かる書き方にします。<br>
+また、<b>貼った後で記録を直した場合は「貼付済み」を解除</b>し、貼り直しが必要だと表示します。直したのに古いまま残るのを防ぐためです。
+</div>
+
+
+<h2>7. 氏名の扱い</h2>
 
 <div class="exp">
 <span class="tag">説明</span>
-画面に出ているのは <b>U-014</b> のような事業所内のコードだけです。<b>氏名と受給者証番号はサーバーに保存しません。</b><br><br>
-基幹システムに貼るときだけ、管理職員のPCにある対応表を読み込んで、<b>そのPCの中で</b>氏名に置き換えます。
-対応表はインターネットに送信されません。万一データが漏れても、誰の記録か分からない状態を保ちます。
+画面に出ているのは <b>U-014</b> のような利用者コードだけです。<b>氏名と受給者証番号はサーバーに保存しません。</b>
+万一データが漏れても、第三者には誰の記録か分かりません。<br><br>
+このコードは<b>福祉システムで使われているコードをそのまま使う</b>方針です。福祉システム側では誰か分かっているので、
+コードで検索して開いたあとは、<b>本文の3ブロックを貼るだけ</b>で済みます。氏名を貼る必要がありません。<br><br>
+<span class="sm">※ 福祉システムに利用者コードがない場合や、それが受給者証番号だった場合は、
+別のコードを用意して氏名の対応表を管理者のPCで持つ方式に切り替えます。</span>
 </div>
 
 
@@ -327,6 +407,9 @@ PCはテンキーがあるので8桁を打つのが速いですが、<b>スマ�
 <li>組み立てられた文章が、記録として通用する言い回しになっているか</li>
 <li>後日入力は、実際どれくらい前の日付まで遡ることがあるか（14日で足りるか）</li>
 <li>スマホの日付は「今日・昨日・一昨日」で足りるか。もっと前の日を選ぶことが多いか</li>
+<li><b>体調不良などで作業に入れなかった日を、いまどう記録しているか</b></li>
+<li><b>出来高は工賃の計算に使われているか</b></li>
+<li><b>基幹システムの入力画面は「利用者ごと」か「日ごと」か</b>（貼り付けの送り方を絞り込めます）</li>
 <li>項目の過不足（要らない項目、足りない項目）</li>
 </ul>
 </div>
@@ -394,6 +477,100 @@ makeDate({input:'spYmd',view:'spView',bar:'spBar',barText:'spBarT',future:'spFut
 
 var n=new Date();
 document.getElementById('nowView').textContent=n.getFullYear()+'/'+pad(n.getMonth()+1)+'/'+pad(n.getDate())+' '+pad(n.getHours())+':'+pad(n.getMinutes());
+
+/* ===== 貼り付け支援ビュー ===== */
+(function(){
+var W2=["日","月","火","水","木","金","土"];
+var users=["U-003","U-011","U-014"], dates=["2026-08-05","2026-08-06","2026-08-07"];
+var body={
+ "U-003":["封筒 180枚","体調が優れない様子。午後に休憩を取られた。","無理のない範囲で取り組めている。"],
+ "U-011":["チラシ折り 410枚","体調は普段どおりとのこと。集中して取り組めたとのこと。","大きな変化はなく経過している。"],
+ "U-014":["チラシ折り 340枚","体調はおおむね良好とのこと。途中で作業を中断された。","安定して作業に取り組めている。"]};
+var recs=[];
+dates.forEach(function(d){users.forEach(function(u){
+ recs.push({id:d+"_"+u,date:d,user:u,
+  blocks:{"作業":body[u][0],"利用者状態":body[u][1],"職員考察":body[u][2]}});
+});});
+var pasted={};
+recs.forEach(function(r){pasted[r.id]={blocks:{},done:false}});
+
+var mode="user", curId=recs[0].id;
+function cur(){return recs.filter(function(r){return r.id===curId})[0]}
+function list(){
+ var c=cur();
+ return mode==="user"
+  ? recs.filter(function(r){return r.user===c.user}).sort(function(a,b){return a.date<b.date?-1:1})
+  : recs.filter(function(r){return r.date===c.date}).sort(function(a,b){return a.user<b.user?-1:1});
+}
+function fdate(s){var d=new Date(s+"T00:00:00");return (d.getMonth()+1)+"/"+d.getDate()+"（"+W2[d.getDay()]+"）"}
+function copyText(t,cb){
+ if(navigator.clipboard&&navigator.clipboard.writeText){
+  navigator.clipboard.writeText(t).then(function(){cb(true)},function(){cb(false)});
+ }else{
+  var ta=document.createElement('textarea');ta.value=t;document.body.appendChild(ta);ta.select();
+  var ok=false;try{ok=document.execCommand('copy')}catch(e){}
+  document.body.removeChild(ta);cb(ok);
+ }
+}
+function render(){
+ var c=cur(), L=list(), i=L.map(function(r){return r.id}).indexOf(curId), p=pasted[c.id];
+ document.getElementById('pvUser').textContent=c.user;
+ document.getElementById('pvDate').textContent=fdate(c.date);
+ document.getElementById('pvPos').textContent=(i+1)+" / "+L.length;
+ var pv=document.getElementById('pvPrev'), nx=document.getElementById('pvNext');
+ pv.disabled=i<=0; nx.disabled=i>=L.length-1;
+ pv.style.opacity=pv.disabled?.4:1; nx.style.opacity=nx.disabled?.4:1;
+
+ var h="";
+ Object.keys(c.blocks).forEach(function(k){
+  var on=!!p.blocks[k];
+  h+='<div style="display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-top:1px solid var(--line)">'
+   + '<div style="flex:1"><div class="sm" style="margin-bottom:2px">'+k+'</div>'
+   + '<div style="font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;line-height:1.8">'+c.blocks[k]+'</div></div>'
+   + '<button class="pvCopy'+(on?' on':'')+'" data-k="'+k+'" style="white-space:nowrap">'+(on?'✓ 済':'コピー')+'</button></div>';
+ });
+ document.getElementById('pvBlocks').innerHTML=h;
+ [].forEach.call(document.querySelectorAll('.pvCopy'),function(b){
+  b.onclick=function(){
+   copyText(c.blocks[b.dataset.k],function(ok){
+    if(ok){p.blocks[b.dataset.k]=true;render();}
+    else{alert('コピーできませんでした。文章を選択して手動でコピーしてください。')}
+   });
+  };
+ });
+
+ var all=Object.keys(c.blocks).every(function(k){return p.blocks[k]});
+ var db=document.getElementById('pvDone');
+ db.disabled=!all&&!p.done; db.style.opacity=db.disabled?.4:1;
+ db.textContent=p.done?'貼付済みを取り消す':'この記録を「貼付済み」にする';
+ db.classList.toggle('on',p.done);
+ document.getElementById('pvDoneNote').textContent=
+  p.done?'貼付済み（このアプリ上の記録）':(all?'3ブロックすべてコピーしました':'3ブロックすべてコピーすると押せます');
+ var remain=recs.filter(function(r){return !pasted[r.id].done}).length;
+ document.getElementById('pvRemain').textContent='未貼付 '+remain+' 件 / 全 '+recs.length+' 件';
+}
+function move(step){
+ var L=list(), i=L.map(function(r){return r.id}).indexOf(curId), j=i+step;
+ if(j>=0&&j<L.length){curId=L[j].id;render();}
+}
+var cuBtn=document.getElementById('pvCopyUser'), cuTimer=null;
+cuBtn.onclick=function(){
+ copyText(cur().user,function(ok){
+  clearTimeout(cuTimer);
+  cuBtn.textContent=ok?'コピーしました':'失敗';
+  cuTimer=setTimeout(function(){cuBtn.textContent='コピー'},1500);
+ });
+};
+document.getElementById('pvPrev').onclick=function(){move(-1)};
+document.getElementById('pvNext').onclick=function(){move(1)};
+document.getElementById('pvMode').onchange=function(){mode=this.value;render()};
+document.getElementById('pvDone').onclick=function(){var p=pasted[curId];p.done=!p.done;render()};
+document.addEventListener('keydown',function(e){
+ if(document.activeElement&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName))return;
+ if(e.key==='ArrowLeft')move(-1); if(e.key==='ArrowRight')move(1);
+});
+render();
+})();
 
 var st={t:4,tags:{}};
 var A={1:"体調がかなり優れないとのこと。",2:"体調が優れない様子。",3:"体調は普段どおりとのこと。",4:"体調はおおむね良好とのこと。",5:"体調は良く、声にも張りがあった。"};
